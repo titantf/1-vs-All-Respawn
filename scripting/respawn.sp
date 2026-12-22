@@ -26,7 +26,7 @@ int
 	g_iRespawnTimePerPlayer = 0,
 	g_iLeaderboards = 0,
 	g_iStartingPlayers = 0,
-	g_iRemaining[MAXPLAYERS+1] = 0;
+	g_iRemaining[MAXPLAYERS+1];
 	
 float
 	g_flRespawnHudx,
@@ -106,7 +106,7 @@ public void OnPluginStart()
 	LoadTranslations("common.phrases");
 }
 
-public int OnCvarChanged(ConVar cvar, const char[] oldValue, const char[] newValue)
+public void OnCvarChanged(ConVar cvar, const char[] oldValue, const char[] newValue)
 {
 	if (cvar == cvTag)
 		cvTag.GetString(g_sTag, sizeof(g_sTag));
@@ -226,7 +226,7 @@ public Action Timer_Leaderboards(Handle hTimer)
 	{
 		int iLowest = 400;
 		int iLowestClient = -1;
-		for (int z = 1; z <= GetMaxClients(); z++)
+		for (int z = 1; z <= MaxClients; z++)
 		{
 			if (IsValidClient(z) && !IsPlayerAlive(z) && g_iRemaining[z] >= 1 && g_iRemaining[z] < iLowest)
 			{
@@ -237,7 +237,7 @@ public Action Timer_Leaderboards(Handle hTimer)
 		
 		int iSecondLowest = 400;
 		int iSecondLowestClient = -1;
-		for (int z = 1; z <= GetMaxClients(); z++)
+		for (int z = 1; z <= MaxClients; z++)
 		{
 			if (IsValidClient(z) && !IsPlayerAlive(z) && g_iRemaining[z] >= 1 && g_iRemaining[z] < iSecondLowest && z != iLowestClient)
 			{
@@ -248,7 +248,7 @@ public Action Timer_Leaderboards(Handle hTimer)
 		
 		int iThirdLowest = 400;
 		int iThirdLowestClient = -1;
-		for (int z = 1; z <= GetMaxClients(); z++)
+		for (int z = 1; z <= MaxClients; z++)
 		{
 			if (IsValidClient(z) && !IsPlayerAlive(z) && g_iRemaining[z] >= 1 && g_iRemaining[z] < iThirdLowest && z != iLowestClient && z != iSecondLowestClient)
 			{
@@ -301,7 +301,7 @@ public Action Timer_Respawn(Handle hTimer, int iClient)
 	return Plugin_Handled;
 }
 
-public Action Event_RoundStart(Handle hEvent, char[] sEventName, bool bDontBroadcast)
+public void Event_RoundStart(Handle hEvent, char[] sEventName, bool bDontBroadcast)
 {
 	if (GetAlivePlayersCount(2) > 1)
 	{
@@ -319,7 +319,7 @@ public Action Event_RoundStart(Handle hEvent, char[] sEventName, bool bDontBroad
 			Client_ClearTimers(iClient);
 }
 
-public Action Event_RoundEnd(Handle hEvent, char[] sEventName, bool bDontBroadcast)
+public void Event_RoundEnd(Handle hEvent, char[] sEventName, bool bDontBroadcast)
 {
 	g_bRoundStarted = false;
 	for (int iClient = 1; iClient <= MaxClients; iClient++)

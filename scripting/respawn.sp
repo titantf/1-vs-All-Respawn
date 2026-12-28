@@ -232,7 +232,7 @@ public Action Timer_Leaderboards(Handle hTimer)
 {
 	if (g_iLeaderboards == 1)
 	{
-		int iLowest = 400;
+		int iLowest = cellmax;
 		int iLowestClient = -1;
 		for (int z = 1; z <= MaxClients; z++)
 		{
@@ -243,7 +243,7 @@ public Action Timer_Leaderboards(Handle hTimer)
 			}
 		}
 		
-		int iSecondLowest = 400;
+		int iSecondLowest = cellmax;
 		int iSecondLowestClient = -1;
 		for (int z = 1; z <= MaxClients; z++)
 		{
@@ -254,7 +254,7 @@ public Action Timer_Leaderboards(Handle hTimer)
 			}
 		}
 		
-		int iThirdLowest = 400;
+		int iThirdLowest = cellmax;
 		int iThirdLowestClient = -1;
 		for (int z = 1; z <= MaxClients; z++)
 		{
@@ -266,14 +266,14 @@ public Action Timer_Leaderboards(Handle hTimer)
 		}
 		
 		char sFormat[512];
-		if (iLowest != 400)
-			Format(sFormat, sizeof(sFormat), "%N - %02d:%02d", iLowestClient, (g_iRemaining[iLowestClient] - 1) / 60, g_iRemaining[iLowestClient] % 60);
+		if (iLowestClient != -1)
+			Format(sFormat, sizeof(sFormat), "%N - %02d:%02d", iLowestClient, g_iRemaining[iLowestClient] / 60, g_iRemaining[iLowestClient] % 60);
 			
-		if (iSecondLowest != 400)
-			Format(sFormat, sizeof(sFormat), "%s\n%N - %02d:%02d", sFormat, iSecondLowestClient, (g_iRemaining[iSecondLowestClient] - 1) / 60, g_iRemaining[iSecondLowestClient] % 60);
+		if (iSecondLowestClient != -1)
+			Format(sFormat, sizeof(sFormat), "%s\n%N - %02d:%02d", sFormat, iSecondLowestClient, g_iRemaining[iSecondLowestClient] / 60, g_iRemaining[iSecondLowestClient] % 60);
 			
-		if (iThirdLowest != 400)
-			Format(sFormat, sizeof(sFormat), "%s\n%N - %02d:%02d", sFormat, iThirdLowestClient, (g_iRemaining[iThirdLowestClient] - 1) / 60, g_iRemaining[iThirdLowestClient] % 60);
+		if (iThirdLowestClient != -1)
+			Format(sFormat, sizeof(sFormat), "%s\n%N - %02d:%02d", sFormat, iThirdLowestClient, g_iRemaining[iThirdLowestClient] / 60, g_iRemaining[iThirdLowestClient] % 60);
 			
 		for (int iClient = 1; iClient <= MaxClients; iClient++)
 		{

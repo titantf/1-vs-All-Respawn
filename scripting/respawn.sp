@@ -1,5 +1,6 @@
 #include <sdktools>
 #include <tf2>
+#include <tf2_stocks>
 #include <morecolors>
 
 #pragma dynamic 131072 
@@ -162,11 +163,15 @@ public Action Player_Death(Handle hEvent, char[] sEventName, bool bDontBroadcast
 {
 	if (g_bRoundStarted)
 	{
+		// A Dead Ringer only looks like a death: the Spy is still alive.
+		if (GetEventInt(hEvent, "death_flags") & TF_DEATHFLAG_DEADRINGER)
+			return Plugin_Continue;
+		
 		int iClient = GetClientOfUserId(GetEventInt(hEvent, "userid"));
 		if (IsValidClient(iClient) && !IsFakeClient(iClient))
 		{
+			Client_ClearTimers(iClient);
 			g_iRemaining[iClient] = GetRespawnTime();
-			PrintToServer("%i", GetRespawnTime());
 			g_hRespawnTimer[iClient] = CreateTimer(float(GetRespawnTime()), Timer_Respawn, iClient);
 			g_hRespawnHud_Timer[iClient] = CreateTimer(1.0, Timer_RespawnHUD, iClient, TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
 		}
@@ -187,6 +192,9 @@ public Action Timer_RespawnHUD(Handle hTimer, int iClient)
 	}
 	
 	g_iRemaining[iClient]--;
+	if (!CanRespawn(iClient))
+		return Plugin_Continue; // with the spectators for now: he may still come back in time
+		
 	if (g_iRemaining[iClient] >= GetRespawnTime() - g_iIntroTime)
 	{
 		SetHudTextParams(g_flRespawnHudx, g_flRespawnHudy, 1.0, 255, 255, 255, 255);
@@ -201,7 +209,7 @@ public Action Timer_RespawnHUD(Handle hTimer, int iClient)
 		SetHudTextParams(g_flRespawnHudx, g_flRespawnHudy, 3.0, 255, 255, 255, 255);
 		ShowSyncHudText(iClient, g_hRespawnHUD, "You have respawned.");
 		
-		hTimer = null;
+		g_hRespawnHud_Timer[iClient] = null;
 		return Plugin_Stop;
 	}
 	
@@ -228,7 +236,7 @@ public Action Timer_Leaderboards(Handle hTimer)
 		int iLowestClient = -1;
 		for (int z = 1; z <= MaxClients; z++)
 		{
-			if (IsValidClient(z) && !IsPlayerAlive(z) && g_iRemaining[z] >= 1 && g_iRemaining[z] < iLowest)
+			if (IsValidClient(z) && CanRespawn(z) && g_iRemaining[z] >= 1 && g_iRemaining[z] < iLowest)
 			{
 				iLowest = g_iRemaining[z];
 				iLowestClient = z;
@@ -239,7 +247,7 @@ public Action Timer_Leaderboards(Handle hTimer)
 		int iSecondLowestClient = -1;
 		for (int z = 1; z <= MaxClients; z++)
 		{
-			if (IsValidClient(z) && !IsPlayerAlive(z) && g_iRemaining[z] >= 1 && g_iRemaining[z] < iSecondLowest && z != iLowestClient)
+			if (IsValidClient(z) && CanRespawn(z) && g_iRemaining[z] >= 1 && g_iRemaining[z] < iSecondLowest && z != iLowestClient)
 			{
 				iSecondLowest = g_iRemaining[z];
 				iSecondLowestClient = z;
@@ -250,7 +258,7 @@ public Action Timer_Leaderboards(Handle hTimer)
 		int iThirdLowestClient = -1;
 		for (int z = 1; z <= MaxClients; z++)
 		{
-			if (IsValidClient(z) && !IsPlayerAlive(z) && g_iRemaining[z] >= 1 && g_iRemaining[z] < iThirdLowest && z != iLowestClient && z != iSecondLowestClient)
+			if (IsValidClient(z) && CanRespawn(z) && g_iRemaining[z] >= 1 && g_iRemaining[z] < iThirdLowest && z != iLowestClient && z != iSecondLowestClient)
 			{
 				iThirdLowest = g_iRemaining[z];
 				iThirdLowestClient = z;
@@ -285,7 +293,7 @@ public Action Timer_Respawn(Handle hTimer, int iClient)
 	if (!IsValidClient(iClient))
 		return Plugin_Stop;
 		
-	if (!g_bRoundStarted)
+	if (!g_bRoundStarted || !CanRespawn(iClient))
 	{
 		Client_ClearTimers(iClient);
 		return Plugin_Stop;
@@ -325,6 +333,12 @@ public void Event_RoundEnd(Handle hEvent, char[] sEventName, bool bDontBroadcast
 	for (int iClient = 1; iClient <= MaxClients; iClient++)
 		if (IsValidClient(iClient))
 			Client_ClearTimers(iClient);
+}
+
+// Only a player of the team against the boss who is still dead: nobody who went to the spectators or to the boss team.
+bool CanRespawn(int iClient)
+{
+	return GetClientTeam(iClient) == 2 && !IsPlayerAlive(iClient);
 }
 
 stock int GetAlivePlayersCount(int iTeam) 

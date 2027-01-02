@@ -1,0 +1,52 @@
+# Loads the plugin on a real, empty TF2 server, where bots die, come back and then play a round. The
+# runner is the server: no players, gone when the job ends. By hand only: it downloads the whole game.
+name: Live test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-test
+
+jobs:
+  compile: # first, so a mistake shows in a minute and not after the download of the game
+    name: Compile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compile
+        run: |
+          set -euo pipefail
+          source <(grep -E '^SM_(URL|SHA)=' tools/live-test.sh)
+          mkdir /tmp/sm && curl -fsSL --retry 3 -o /tmp/sm.tar.gz "$SM_URL"
+          sha256sum -c --quiet <<<"$SM_SHA  /tmp/sm.tar.gz"
+          tar -xzf /tmp/sm.tar.gz -C /tmp/sm
+          scripting=/tmp/sm/addons/sourcemod/scripting
+          chmod +x $scripting/spcomp64
+          for file in scripting/respawn.sp tools/respawntest.sp; do
+            $scripting/spcomp64 "$file" -i$scripting/include -o/tmp/out.smx -E
+          done
+
+  play:
+    name: Respawns and a round
+    needs: compile
+    runs-on: ubuntu-22.04 # it still has the 32-bit packages the server needs
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Play
+        run: sudo --preserve-env=GITHUB_ACTIONS,GITHUB_STEP_SUMMARY bash tools/live-test.sh "$RUNNER_TEMP/log"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: log
+          path: ${{ runner.temp }}/log
+          retention-days: 30

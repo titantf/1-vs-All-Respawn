@@ -1,0 +1,46 @@
+"Phrases"
+{
+	"Round Start"
+	{
+		"#format"	"{1:s}"
+		"en"		"Players respawn {1} after they die this round."
+	}
+	"Has Respawned"
+	{
+		"#format"	"{1:N}"
+		"en"		"{1} has respawned!"
+	}
+	"No Respawns Left"
+	{
+		"en"		"You have used all your respawns for this round."
+	}
+	"You Will Respawn"
+	{
+		"#format"	"{1:s}"
+		"en"		"You will respawn in {1}."
+	}
+	"Respawning"
+	{
+		"#format"	"{1:02d},{2:02d}"
+		"en"		"Respawning in {1}:{2}"
+	}
+	"Prepare To Respawn"
+	{
+		"#format"	"{1:02d},{2:02d}"
+		"en"		"Prepare to respawn in {1}:{2}"
+	}
+	"You Have Respawned"
+	{
+		"en"		"You have respawned."
+	}
+	"Seconds"
+	{
+		"#format"	"{1:d}"
+		"en"		"{1} seconds"
+	}
+	"Minutes And Seconds"
+	{
+		"#format"	"{1:d},{2:d}"
+		"en"		"{1} min {2} sec"
+	}
+}

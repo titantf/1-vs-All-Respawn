@@ -21,11 +21,11 @@ permissions:
 
 jobs:
   plugin:
-    uses: titantf/.github/.github/workflows/sourcemod-plugin.yml@d7d75dc3dad77dfa7601a9091d06d46ae985115b # main
+    uses: titantf/.github/.github/workflows/sourcemod-plugin.yml@97a65f4506e4530a81f53ea6bc5b98afc51ccc1a # main
     permissions:
       contents: write
       id-token: write
       attestations: write
     with:
-      version: "1.0"
+      version: "2.1"
       promote: ${{ inputs.promote }}
